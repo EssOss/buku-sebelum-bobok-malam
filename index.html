@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babak Kecil Sebelum Tidur</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Lora, Caveat & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Theme Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        lora: ['"Lora"', 'Georgia', 'serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        espresso: '#120c09',
+                        mahogany: '#1c130e',
+                        leather: '#261812',
+                        gold: '#d4af6a',
+                        goldLight: '#f0d79e',
+                        parchment: '#f4ead7',
+                        parchmentDark: '#eadcc2',
+                        ink: '#2c1e16',
+                        inkSoft: '#59473d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar meja kayu gelap (Midnight Espresso) dengan cahaya lampu meja hangat */
+        body {
+            background-color: #120c09;
+            background-image:
+                radial-gradient(ellipse 80% 55% at 50% 0%, rgba(212, 175, 106, 0.16) 0%, rgba(168, 118, 68, 0.06) 40%, rgba(18, 12, 9, 0) 75%),
+                radial-gradient(circle at 50% 55%, #1c130e 0%, #120c09 72%, #0a0705 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f4ead7;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Love-love besar turun pelan */
+        .big-heart-fall {
+            position: fixed;
+            top: -12vh;
+            pointer-events: none;
+            z-index: 5;
+            animation: heartDrop linear forwards;
+            filter: drop-shadow(0 6px 14px rgba(244, 93, 155, 0.25));
+            user-select: none;
+        }
+        @keyframes heartDrop {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(-12deg) scale(0.85);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.72;
+            }
+            85% {
+                opacity: 0.55;
+            }
+            100% {
+                transform: translateY(115vh) translateX(35px) rotate(22deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Love keluar saat klik / sentuh layar */
+        .click-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 90;
+            user-select: none;
+            animation: burstHeart 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes burstHeart {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* SAMPUL BUKU HARDCOVER */
+        .cover-perspective {
+            perspective: 1600px;
+        }
+        .hardcover-book {
+            position: relative;
+            background:
+                linear-gradient(135deg, rgba(255, 232, 200, 0.05) 0%, transparent 45%, rgba(0, 0, 0, 0.32) 100%),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 4px),
+                linear-gradient(160deg, #2b1a14 0%, #1d120e 60%, #150c09 100%);
+            border-radius: 4px 14px 14px 4px;
+            box-shadow:
+                -8px 18px 42px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(212, 175, 106, 0.22),
+                inset -3px 0 6px rgba(0, 0, 0, 0.45),
+                inset 0 2px 3px rgba(240, 215, 158, 0.12);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
+        }
+        .hardcover-book:hover {
+            transform: translateY(-6px) rotateY(-4deg);
+            box-shadow:
+                -14px 26px 52px rgba(0, 0, 0, 0.88),
+                0 0 28px rgba(212, 175, 106, 0.14),
+                0 0 0 1px rgba(212, 175, 106, 0.36);
+        }
+
+        .spine-groove {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 24px;
+            width: 3px;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.65), rgba(240, 215, 158, 0.14), rgba(0, 0, 0, 0.35));
+            border-radius: 2px;
+        }
+
+        .bookmark-ribbon {
+            position: absolute;
+            top: 0;
+            right: 44px;
+            width: 18px;
+            height: 76px;
+            background: linear-gradient(180deg, #9e2a3b 0%, #7d1d2b 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        .gold-foil-frame {
+            border: 1.5px solid rgba(212, 175, 106, 0.5);
+            box-shadow: inset 0 0 0 4px rgba(18, 12, 9, 0.4), inset 0 0 0 5px rgba(212, 175, 106, 0.25);
+        }
+
+        .gold-text {
+            background: linear-gradient(180deg, #f6e3b4 0%, #d4af6a 55%, #b38945 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* BUKU TERBUKA (2-PAGE SPREAD) */
+        .open-book-shell {
+            background: linear-gradient(180deg, #2b1a14 0%, #1b110d 100%);
+            border-radius: 10px;
+            box-shadow:
+                0 28px 65px rgba(0, 0, 0, 0.85),
+                0 0 0 1px rgba(212, 175, 106, 0.22);
+        }
+        .parchment-page {
+            background-color: #f4ead7;
+            background-image: radial-gradient(rgba(120, 86, 52, 0.06) 1px, transparent 0);
+            background-size: 20px 20px;
+            color: #2c1e16;
+        }
+        .page-left {
+            box-shadow: inset -18px 0 28px -18px rgba(44, 30, 22, 0.35);
+        }
+        .page-right {
+            box-shadow: inset 18px 0 28px -18px rgba(44, 30, 22, 0.35);
+        }
+        .vintage-photo-frame {
+            background: #fffaf0;
+            padding: 10px 10px 28px 10px;
+            border: 1px solid rgba(120, 86, 52, 0.25);
+            box-shadow: 0 12px 26px rgba(44, 30, 22, 0.25);
+            position: relative;
+        }
+        .corner-tape {
+            position: absolute;
+            width: 44px;
+            height: 14px;
+            background: rgba(212, 175, 106, 0.42);
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        @keyframes fadePage {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .page-anim {
+            animation: fadePage 0.45s ease forwards;
+        }
+
+        /* Animasi ikon musik berdenyut pelan saat diputar */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 106, 0.25); }
+            50% { box-shadow: 0 0 24px rgba(212, 175, 106, 0.55); }
+        }
+        .music-playing {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen px-4 py-8 relative">
+
+    <!-- Toast Mode Preview -->
+    <div id="previewToast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2 rounded-full bg-[#2b1a14]/95 border border-gold/50 text-goldLight text-xs tracking-wide shadow-2xl">
+        Mode Preview Aktif ✨
+    </div>
+
+    <!-- VIEW 1: SAMPUL BUKU HARDCOVER -->
+    <section id="coverView" class="relative z-10 cover-perspective flex flex-col items-center">
+        <div
+            id="lockedCover"
+            onclick="handleCoverTap()"
+            class="hardcover-book w-[min(90vw,360px)] h-[490px] sm:w-[390px] sm:h-[520px] p-6 pl-11 flex flex-col justify-between cursor-pointer select-none"
+        >
+            <div class="spine-groove"></div>
+            <div class="bookmark-ribbon"></div>
+
+            <div class="gold-foil-frame w-full h-full rounded-md p-6 flex flex-col items-center justify-between text-center relative">
+                <div class="mt-4">
+                    <p class="text-[11px] uppercase tracking-[0.32em] text-gold/80 mb-2">Edisi Khusus Malam</p>
+                    <h1 class="font-serif italic text-3xl sm:text-4xl font-semibold gold-text leading-tight">
+                        Babak Kecil<br>Sebelum Tidur
+                    </h1>
+                </div>
+
+                <!-- Ornamen Tengah -->
+                <div class="my-2 flex flex-col items-center">
+                    <div id="lockOverlay" class="hidden flex-col items-center gap-2 mb-2">
+                        <div class="w-12 h-12 rounded-full border border-gold/50 bg-black/35 flex items-center justify-center text-gold text-xl">
+                            🔒
+                        </div>
+                        <p class="text-xs text-parchment/85 max-w-[210px] leading-relaxed">
+                            Buku ini masih tertidur.<br>Kembali lagi pukul 23:00 malam nanti ya sayang...
+                        </p>
+                        <p id="countdownText" class="font-serif text-lg tracking-widest text-goldLight mt-1">00:00:00</p>
+                    </div>
+                    <div id="openOrnament" class="flex flex-col items-center gap-2">
+                        <span class="text-3xl">🩷</span>
+                        <div class="w-16 h-px bg-gold/45"></div>
+                    </div>
+                </div>
+
+                <div class="w-full space-y-3 mb-2">
+                    <p class="font-hand text-2xl text-goldLight/90">Untukmu yang paling berharga</p>
+                    <button
+                        id="openBookBtn"
+                        type="button"
+                        onclick="openBook(event)"
+                        class="w-full py-2.5 px-6 rounded-full bg-gradient-to-r from-[#8f6d32] via-gold to-[#f0d79e] text-espresso font-semibold text-sm tracking-wide shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer"
+                    >
+                        Buka Buku
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p id="hintText" class="mt-4 text-[11px] text-gold/50 tracking-wide text-center"></p>
+    </section>
+
+    <!-- VIEW 2: BUKU TERBUKA (2-PAGE SPREAD) -->
+    <main id="bookView" class="hidden relative z-10 w-full max-w-4xl flex flex-col items-center">
+        <div class="open-book-shell w-full p-2.5 sm:p-4">
+            <!-- Halaman Cerita (Bab 1 - 5) -->
+            <div id="storySpread" class="grid grid-cols-1 md:grid-cols-2 rounded-md overflow-hidden min-h-[470px]">
+                <!-- Kiri: Foto Vintage -->
+                <div class="parchment-page page-left p-7 sm:p-10 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-ink/15">
+                    <div class="vintage-photo-frame w-full max-w-[270px] -rotate-1">
+                        <div class="corner-tape"></div>
+                        <div class="aspect-[4/5] w-full overflow-hidden bg-[#e5d6ba]">
+                            <img id="chapterPhoto" src="" alt="Kenangan Kita" class="w-full h-full object-cover">
+                        </div>
+                        <p id="chapterCaption" class="font-hand text-xl text-inkSoft text-center mt-2.5"></p>
+                    </div>
+                </div>
+
+                <!-- Kanan: Teks Cerita -->
+                <div class="parchment-page page-right p-7 sm:p-11 flex flex-col justify-between">
+                    <div>
+                        <p id="chapterTag" class="text-[11px] uppercase tracking-[0.28em] text-[#8f6d32] font-semibold mb-2"></p>
+                        <h2 id="chapterTitle" class="font-serif italic text-3xl text-ink font-semibold mb-4 leading-snug"></h2>
+                        <div class="w-12 h-px bg-[#8f6d32]/40 mb-5"></div>
+                        <p id="chapterText" class="font-lora text-[15.5px] sm:text-[16.5px] leading-[1.9] text-ink/90 whitespace-pre-line"></p>
+                    </div>
+                    <div class="mt-8 flex items-center justify-between text-xs text-inkSoft/70 border-t border-ink/10 pt-3">
+                        <span id="pageIndicator"></span>
+                        <span class="font-hand text-lg text-[#8f6d32]">untuk kamu</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Halaman Penutup (Tanpa Foto) -->
+            <div id="closingSpread" class="hidden parchment-page rounded-md p-10 sm:p-16 text-center min-h-[470px] flex flex-col items-center justify-center">
+                <p class="text-[11px] uppercase tracking-[0.28em] text-[#8f6d32] font-semibold mb-3">Halaman Terakhir</p>
+                <h2 class="font-serif italic text-3xl sm:text-4xl text-ink font-semibold mb-5">Selamat Tidur, Sayang</h2>
+                <div class="w-16 h-px bg-[#8f6d32]/40 mb-6"></div>
+                <p class="font-lora text-base sm:text-lg leading-[1.95] text-ink/90 max-w-xl">
+                    Udah ya, segini dulu buat malam ini. Kalau mata kamu udah berat, taruh dulu HP-nya. Semua masalah hari ini biarin aja dulu, besok kita pikirin lagi. Makasih udah lahir, makasih udah ketemu aku, dan makasih udah bertahan sejauh ini. Jangan begadang terus ya.
+                </p>
+                <p class="font-hand text-3xl text-[#9e2a3b] mt-8">Aku sayang banget sama kamu, beneran. 🩷</p>
+                <button
+                    type="button"
+                    onclick="closeBook()"
+                    class="mt-8 px-6 py-2 rounded-full border border-[#8f6d32]/50 text-[#59473d] hover:bg-[#8f6d32]/15 text-xs font-medium tracking-wide transition cursor-pointer"
+                >
+                    Tutup Buku
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Bawah -->
+        <div class="mt-6 flex items-center justify-between w-full max-w-md px-2">
+            <button
+                id="prevBtn"
+                type="button"
+                onclick="changePage(-1)"
+                class="px-5 py-2.5 rounded-full bg-[#261812] border border-gold/35 text-goldLight text-xs sm:text-sm hover:bg-[#362219] disabled:opacity-35 transition cursor-pointer"
+            >
+                &larr; Sebelumnya
+            </button>
+            <button
+                type="button"
+                onclick="closeBook()"
+                class="text-xs text-gold/70 hover:text-goldLight underline underline-offset-4 transition cursor-pointer"
+            >
+                Sampul
+            </button>
+            <button
+                id="nextBtn"
+                type="button"
+                onclick="changePage(1)"
+                class="px-5 py-2.5 rounded-full bg-[#261812] border border-gold/35 text-goldLight text-xs sm:text-sm hover:bg-[#362219] disabled:opacity-35 transition cursor-pointer"
+            >
+                Berikutnya &rarr;
+            </button>
+        </div>
+    </main>
+
+    <!-- Tombol Musik Malam Melayang -->
+    <audio id="bgMusic" src="lagu.mp3" loop preload="auto"></audio>
+    <button
+        id="musicToggleBtn"
+        type="button"
+        onclick="toggleMusic(event)"
+        class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#261812]/90 border border-gold/45 text-goldLight text-xs font-medium flex items-center gap-2 backdrop-blur-md hover:bg-[#362219] active:scale-95 transition cursor-pointer shadow-xl"
+        aria-label="Putar atau hentikan musik malam"
+    >
+        <span id="musicIcon">🔇</span>
+        <span id="musicLabel">Putar Musik</span>
+    </button>
+
+    <script>
+        const CHAPTERS = [
+            {
+                tag: 'Bab I',
+                title: 'Awalnya Gak Nyangka',
+                photo: 'foto1.jpeg',
+                caption: 'waktu semuanya baru mulai',
+                text: 'Jujur, dulu aku gak pernah mikir kita bakal sejauh ini. Dari yang awalnya cuma chat biasa, sekarang malah jadi orang yang paling aku cari pas lagi capek. Makasih ya udah mau stay sampai sekarang, walaupun kadang aku masih banyak kurangnya.'
+            },
+            {
+                tag: 'Bab II',
+                title: 'Hal Kecil yang Bikin Kangen',
+                photo: 'foto2.jpeg',
+                caption: 'hari biasa yang jadi berarti',
+                text: 'Aku paling suka liat kamu ketawa, apalagi pas hari aku lagi berat banget. Rasanya aneh aja, cuma ngobrol sebentar sama kamu tuh bisa bikin semuanya kerasa lebih ringan. Kadang aku takut kamu lupa seberapa berharganya kamu buat aku.'
+            },
+            {
+                tag: 'Bab III',
+                title: 'Yang Kamu Pendem Sendiri',
+                photo: 'foto3.jpeg',
+                caption: 'maaf kalau aku kurang peka',
+                text: 'Aku tahu kok kamu sering ngerasa capek tapi milih diem, pura-pura kuat biar gak bikin orang lain kepikiran. Maaf ya kalau aku sering telat nyadar, atau belum selalu bisa jadi orang yang paling nenangin kamu pas lagi sedih. Tapi aku beneran liat seberapa keras kamu berjuang selama ini.'
+            },
+            {
+                tag: 'Bab IV',
+                title: 'Gak Harus Selalu Kuat',
+                photo: 'foto4.jpeg',
+                caption: 'di sini kamu boleh capek',
+                text: 'Kalau lagi sedih, nangis aja gak apa-apa. Kalau lagi capek, gak usah dipaksain. Kamu gak harus selalu kelihatan baik-baik aja di depan aku. Aku di sini bukan cuma buat pas senengnya doang, tapi juga pas kamu lagi ngerasa dunia gak adil banget sama kamu.'
+            },
+            {
+                tag: 'Bab V',
+                title: 'Jangan Pergi Ya',
+                photo: 'foto5.jpeg',
+                caption: 'masih banyak hal buat kita',
+                text: 'Masih banyak banget hal yang pengen aku lakuin bareng kamu. Makasih udah sabar ngadepin aku selama ini. Semoga kita tetap sama-sama terus ya, pelan-pelan aja, yang penting saling jaga.'
+            }
+        ];
+
+        function createVintagePlaceholder(label) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+                    <rect width="400" height="500" fill="#e6d6bc"/>
+                    <rect x="20" y="20" width="360" height="460" fill="none" stroke="#b38945" stroke-width="2" stroke-dasharray="6 6"/>
+                    <text x="200" y="235" text-anchor="middle" font-size="48">🩷</text>
+                    <text x="200" y="280" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#59473d">${label}</text>
+                    <text x="200" y="305" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8f6d32">Taruh file foto sejajar index.html</text>
+                </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const coverView = document.getElementById('coverView');
+        const bookView = document.getElementById('bookView');
+        const storySpread = document.getElementById('storySpread');
+        const closingSpread = document.getElementById('closingSpread');
+        const chapterPhoto = document.getElementById('chapterPhoto');
+        const chapterCaption = document.getElementById('chapterCaption');
+        const chapterTag = document.getElementById('chapterTag');
+        const chapterTitle = document.getElementById('chapterTitle');
+        const chapterText = document.getElementById('chapterText');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const lockOverlay = document.getElementById('lockOverlay');
+        const openOrnament = document.getElementById('openOrnament');
+        const openBookBtn = document.getElementById('openBookBtn');
+        const countdownText = document.getElementById('countdownText');
+        const previewToast = document.getElementById('previewToast');
+
+        let currentIndex = 0;
+        const totalPages = CHAPTERS.length + 1;
+        let previewUnlocked = false;
+        let tapCount = 0;
+        let tapResetTimer = null;
+
+        function isBookTimeOpen() {
+            if (previewUnlocked) return true;
+            const hour = new Date().getHours();
+            return hour >= 23 || hour < 4;
+        }
+
+        function updateLockState() {
+            const open = isBookTimeOpen();
+            if (open) {
+                lockOverlay.classList.add('hidden');
+                lockOverlay.classList.remove('flex');
+                openOrnament.classList.remove('hidden');
+                openBookBtn.classList.remove('hidden');
+            } else {
+                lockOverlay.classList.remove('hidden');
+                lockOverlay.classList.add('flex');
+                openOrnament.classList.add('hidden');
+                openBookBtn.classList.add('hidden');
+
+                const now = new Date();
+                const target = new Date(now);
+                target.setHours(23, 0, 0, 0);
+                if (now >= target) target.setDate(target.getDate() + 1);
+                const diff = Math.max(0, target - now);
+                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                countdownText.textContent = `${h}:${m}:${s}`;
+            }
+        }
+
+        function handleCoverTap() {
+            if (isBookTimeOpen()) return;
+            tapCount++;
+            clearTimeout(tapResetTimer);
+            tapResetTimer = setTimeout(() => { tapCount = 0; }, 3000);
+            if (tapCount >= 15) {
+                previewUnlocked = true;
+                tapCount = 0;
+                updateLockState();
+                previewToast.classList.remove('hidden');
+                setTimeout(() => previewToast.classList.add('hidden'), 2800);
+            }
+        }
+
+        function openBook(e) {
+            if (e) e.stopPropagation();
+            if (!isBookTimeOpen()) return;
+            currentIndex = 0;
+            renderPage();
+            coverView.classList.add('hidden');
+            bookView.classList.remove('hidden');
+            // Otomatis nyalakan musik lembut saat buku dibuka
+            if (!isMusicPlaying) startMusic();
+        }
+
+        function closeBook() {
+            bookView.classList.add('hidden');
+            coverView.classList.remove('hidden');
+        }
+
+        function renderPage() {
+            if (currentIndex < CHAPTERS.length) {
+                const ch = CHAPTERS[currentIndex];
+                storySpread.classList.remove('hidden');
+                storySpread.classList.remove('page-anim');
+                void storySpread.offsetWidth;
+                storySpread.classList.add('page-anim');
+                closingSpread.classList.add('hidden');
+
+                chapterTag.textContent = ch.tag;
+                chapterTitle.textContent = ch.title;
+                chapterCaption.textContent = ch.caption;
+                chapterText.textContent = ch.text;
+                chapterPhoto.src = ch.photo;
+                chapterPhoto.onerror = () => {
+                    chapterPhoto.onerror = null;
+                    chapterPhoto.src = createVintagePlaceholder(ch.tag);
+                };
+                pageIndicator.textContent = `Halaman ${currentIndex + 1} / ${totalPages}`;
+            } else {
+                storySpread.classList.add('hidden');
+                closingSpread.classList.remove('hidden');
+                closingSpread.classList.remove('page-anim');
+                void closingSpread.offsetWidth;
+                closingSpread.classList.add('page-anim');
+            }
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === totalPages - 1;
+        }
+
+        function changePage(dir) {
+            const next = currentIndex + dir;
+            if (next < 0 || next >= totalPages) return;
+            currentIndex = next;
+            renderPage();
+            playPageChime();
+        }
+
+        // =========================================================
+        // MUSIK PRIBADI (FILE MP3 SENDIRI: lagu.mp3)
+        // =========================================================
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 1.0;
+        let isMusicPlaying = false;
+
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const musicLabel = document.getElementById('musicLabel');
+
+        function playPageChime() {
+            // Opsional: suara chime halaman dimatikan agar fokus ke lagu sendiri
+        }
+
+        function startMusic() {
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicIcon.textContent = '🎵';
+                musicLabel.textContent = 'Musik Aktif';
+                musicToggleBtn.classList.add('music-playing');
+            }).catch(() => {
+                isMusicPlaying = false;
+                musicIcon.textContent = '🔇';
+                musicLabel.textContent = 'Putar Musik';
+                musicToggleBtn.classList.remove('music-playing');
+            });
+        }
+
+        function stopMusic() {
+            bgMusic.pause();
+            isMusicPlaying = false;
+            musicIcon.textContent = '🔇';
+            musicLabel.textContent = 'Putar Musik';
+            musicToggleBtn.classList.remove('music-playing');
+        }
+
+        function toggleMusic(e) {
+            if (e) e.stopPropagation();
+            if (isMusicPlaying) stopMusic();
+            else startMusic();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (bookView.classList.contains('hidden')) return;
+            if (e.key === 'ArrowRight') changePage(1);
+            if (e.key === 'ArrowLeft') changePage(-1);
+        });
+
+        const FALLING_HEARTS = ['🩷', '💖', '❤️', '💗', '💕'];
+        function spawnBigFallingHeart() {
+            const el = document.createElement('span');
+            el.className = 'big-heart-fall';
+            el.textContent = FALLING_HEARTS[Math.floor(Math.random() * FALLING_HEARTS.length)];
+            el.style.left = Math.random() * 96 + 'vw';
+            el.style.fontSize = (28 + Math.random() * 34) + 'px';
+            const duration = 6 + Math.random() * 5;
+            el.style.animationDuration = duration + 's';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), (duration + 0.5) * 1000);
+        }
+        for (let i = 0; i < 4; i++) {
+            setTimeout(spawnBigFallingHeart, i * 600);
+        }
+        setInterval(spawnBigFallingHeart, 1100);
+
+        document.addEventListener('pointerdown', (e) => {
+            const burstCount = 6;
+            for (let i = 0; i < burstCount; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'click-heart';
+                heart.textContent = FALLING_HEARTS[Math.floor(Math.random() * FALLING_HEARTS.length)];
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                heart.style.fontSize = (18 + Math.random() * 18) + 'px';
+
+                const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.6;
+                const dist = 45 + Math.random() * 65;
+                heart.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                heart.style.setProperty('--ty', (Math.sin(angle) * dist - 35) + 'px');
+                heart.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+
+        updateLockState();
+        setInterval(updateLockState, 1000);
+    </script>
+</body>
+</html>
