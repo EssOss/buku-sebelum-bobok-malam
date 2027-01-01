@@ -63,6 +63,10 @@
             filter: drop-shadow(0 6px 14px rgba(244, 93, 155, 0.25));
             user-select: none;
         }
+        /* Love pelukan tampil di depan buku */
+        .hug-heart-front {
+            z-index: 60;
+        }
         @keyframes heartDrop {
             0% {
                 transform: translateY(-10vh) translateX(0) rotate(-12deg) scale(0.85);
@@ -242,7 +246,7 @@
                             🔒
                         </div>
                         <p class="text-xs text-parchment/85 max-w-[210px] leading-relaxed">
-                            Buku ini masih tertidur.<br>Kembali lagi pukul 23:00 malam nanti ya sayang...
+                            Buku ini masih tertidur.<br>Kembali lagi pukul 21:00 malam nanti ya sayang...
                         </p>
                         <p id="countdownText" class="font-serif text-lg tracking-widest text-goldLight mt-1">00:00:00</p>
                     </div>
@@ -273,7 +277,7 @@
         <div class="w-full max-w-xs rounded-2xl bg-[#261812] border border-gold/45 p-6 text-center shadow-2xl">
             <p class="text-[11px] uppercase tracking-[0.25em] text-gold/80 mb-1">Kunci Rahasia</p>
             <h3 class="font-serif italic text-2xl text-goldLight mb-2">Tanggal Jadian Kita</h3>
-            <p class="text-xs text-parchment/70 mb-4">Masukkan format DDMMYYYY (contoh: 11052023)</p>
+            <p class="text-xs text-parchment/70 mb-4">Masukkan format DDMMYYYY (contoh: 06082020)</p>
             <input
                 id="passwordInput"
                 type="password"
@@ -342,10 +346,39 @@
                     Udah ya sayangkuu, segini dulu buat malam ini. Kalau mata kamu udah berat, taruh dulu HP-nya. Nice Dream Cintakuu Sayangkuu.. Makasih udah lahir, makasih udah ketemu aku, dan makasih udah menjadi bagian hidupkuu. Jangan begadang terus, pola makan dijaga ya cintaku sayangkuu.
                 </p>
                 <p class="font-hand text-3xl text-[#9e2a3b] mt-8">Aku sayang banget sama kamu, beneran. 🩷</p>
+
+                <!-- Tombol Voice Note & Peluk Virtual -->
+                <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-md">
+                    <audio id="voiceNoteAudio" src="vn.mp3" preload="auto"></audio>
+                    <button
+                        id="vnToggleBtn"
+                        type="button"
+                        onclick="toggleVoiceNote(event)"
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#261812] border border-gold/50 text-goldLight text-xs font-medium tracking-wide flex items-center justify-center gap-2 hover:bg-[#362219] active:scale-95 transition cursor-pointer shadow-md"
+                    >
+                        <span id="vnIcon">🎙️</span>
+                        <span id="vnLabel">Dengerin Suaraku Sebentar</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="sendVirtualHug(event)"
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-[#9e2a3b] via-[#b83b50] to-[#d4af6a] text-white text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 hover:brightness-110 active:scale-95 transition cursor-pointer shadow-md"
+                    >
+                        <span>🤗</span>
+                        <span>Peluk Aku</span>
+                    </button>
+                </div>
+
+                <!-- Pesan Peluk Virtual -->
+                <p id="hugMessage" class="hidden font-hand text-2xl text-[#8f6d32] mt-4 page-anim">
+                    Pelukan terkirim... nanti pas ketemu aku peluk beneran yang lama ya 🩷
+                </p>
+
                 <button
                     type="button"
                     onclick="closeBook()"
-                    class="mt-8 px-6 py-2 rounded-full border border-[#8f6d32]/50 text-[#59473d] hover:bg-[#8f6d32]/15 text-xs font-medium tracking-wide transition cursor-pointer"
+                    class="mt-6 px-6 py-2 rounded-full border border-[#8f6d32]/50 text-[#59473d] hover:bg-[#8f6d32]/15 text-xs font-medium tracking-wide transition cursor-pointer"
                 >
                     Tutup Buku
                 </button>
@@ -476,7 +509,7 @@
         function isBookTimeOpen() {
             if (previewUnlocked) return true;
             const hour = new Date().getHours();
-            return hour >= 23 || hour < 4;
+            return hour >= 21 || hour < 4;
         }
 
         function updateLockState() {
@@ -494,7 +527,7 @@
 
                 const now = new Date();
                 const target = new Date(now);
-                target.setHours(23, 0, 0, 0);
+                target.setHours(21, 0, 0, 0);
                 if (now >= target) target.setDate(target.getDate() + 1);
                 const diff = Math.max(0, target - now);
                 const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
@@ -570,6 +603,7 @@
         }
 
         function closeBook() {
+            if (isVnPlaying) stopVoiceNote();
             bookView.classList.add('hidden');
             coverView.classList.remove('hidden');
         }
@@ -613,11 +647,76 @@
         }
 
         // =========================================================
+        // VOICE NOTE ASLI (vn.mp3) & PELUK VIRTUAL
+        // =========================================================
+        const voiceNoteAudio = document.getElementById('voiceNoteAudio');
+        const vnIcon = document.getElementById('vnIcon');
+        const vnLabel = document.getElementById('vnLabel');
+        const hugMessage = document.getElementById('hugMessage');
+        let isVnPlaying = false;
+        let wasBgPlayingBeforeVn = false;
+
+        function stopVoiceNote() {
+            voiceNoteAudio.pause();
+            voiceNoteAudio.currentTime = 0;
+            isVnPlaying = false;
+            vnIcon.textContent = '🎙️';
+            vnLabel.textContent = 'Dengerin Suaraku Sebentar';
+            if (wasBgPlayingBeforeVn) {
+                startMusic();
+                wasBgPlayingBeforeVn = false;
+            }
+        }
+
+        function toggleVoiceNote(e) {
+            if (e) e.stopPropagation();
+            if (isVnPlaying) {
+                stopVoiceNote();
+                return;
+            }
+            wasBgPlayingBeforeVn = isMusicPlaying;
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                musicIcon.textContent = '🔇';
+                musicToggleBtn.classList.remove('music-playing');
+            }
+            voiceNoteAudio.volume = 1.0;
+            voiceNoteAudio.play().then(() => {
+                isVnPlaying = true;
+                vnIcon.textContent = '⏸️';
+                vnLabel.textContent = 'Hentikan Suara';
+            }).catch(() => {
+                vnLabel.textContent = 'File vn.mp3 belum ada';
+                setTimeout(() => {
+                    vnLabel.textContent = 'Dengerin Suaraku Sebentar';
+                }, 2500);
+                if (wasBgPlayingBeforeVn) {
+                    startMusic();
+                    wasBgPlayingBeforeVn = false;
+                }
+            });
+        }
+
+        voiceNoteAudio.addEventListener('ended', () => {
+            stopVoiceNote();
+        });
+
+        function sendVirtualHug(e) {
+            if (e) e.stopPropagation();
+            hugMessage.classList.remove('hidden');
+            for (let i = 0; i < 18; i++) {
+                setTimeout(() => spawnBigHeart(true), i * 90);
+            }
+        }
+
+        // =========================================================
         // MUSIK PRIBADI (FILE MP3 SENDIRI: lagu.mp3)
         // =========================================================
         const bgMusic = document.getElementById('bgMusic');
         bgMusic.volume = 1.0;
         let isMusicPlaying = false;
+        let userManuallyPaused = false;
 
         const musicToggleBtn = document.getElementById('musicToggleBtn');
         const musicIcon = document.getElementById('musicIcon');
@@ -625,6 +724,7 @@
         function startMusic() {
             bgMusic.play().then(() => {
                 isMusicPlaying = true;
+                userManuallyPaused = false;
                 musicIcon.textContent = '🎵';
                 musicToggleBtn.classList.add('music-playing');
             }).catch(() => {
@@ -637,6 +737,7 @@
         function stopMusic() {
             bgMusic.pause();
             isMusicPlaying = false;
+            userManuallyPaused = true;
             musicIcon.textContent = '🔇';
             musicToggleBtn.classList.remove('music-playing');
         }
@@ -647,29 +748,27 @@
             else startMusic();
         }
 
+        // Langsung putar musik saat halaman dibuka (autoplay)
         window.addEventListener('load', () => {
             startMusic();
         });
 
+        // Cadangan: jika diblokir browser, langsung nyala di sentuhan/klik pertama
         document.addEventListener('pointerdown', function autoPlayFallback() {
-            if (!isMusicPlaying) startMusic();
+            if (!isMusicPlaying && !userManuallyPaused && !isVnPlaying) {
+                startMusic();
+            }
         }, { once: true });
-
-        document.addEventListener('keydown', (e) => {
-            if (bookView.classList.contains('hidden')) return;
-            if (e.key === 'ArrowRight') changePage(1);
-            if (e.key === 'ArrowLeft') changePage(-1);
-        });
 
         // Inisialisasi Night Lock & Countdown
         updateLockState();
         setInterval(updateLockState, 1000);
 
         // Love-love besar turun pelan
-        function spawnBigHeart() {
+        function spawnBigHeart(inFront = false) {
             const heart = document.createElement('span');
             const symbols = ['🩷', '💖', '💗', '💕'];
-            heart.className = 'big-heart-fall';
+            heart.className = inFront ? 'big-heart-fall hug-heart-front' : 'big-heart-fall';
             heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
             heart.style.left = Math.random() * 94 + 'vw';
             heart.style.fontSize = (28 + Math.random() * 34) + 'px';
