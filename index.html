@@ -68,12 +68,8 @@
                 transform: translateY(-10vh) translateX(0) rotate(-12deg) scale(0.85);
                 opacity: 0;
             }
-            12% {
-                opacity: 0.72;
-            }
-            85% {
-                opacity: 0.55;
-            }
+            12% { opacity: 0.72; }
+            85% { opacity: 0.55; }
             100% {
                 transform: translateY(115vh) translateX(35px) rotate(22deg) scale(1.1);
                 opacity: 0;
@@ -205,7 +201,6 @@
             animation: fadePage 0.45s ease forwards;
         }
 
-        /* Animasi ikon musik berdenyut pelan saat diputar */
         @keyframes pulseGlow {
             0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 106, 0.25); }
             50% { box-shadow: 0 0 24px rgba(212, 175, 106, 0.55); }
@@ -272,6 +267,40 @@
         </div>
         <p id="hintText" class="mt-4 text-[11px] text-gold/50 tracking-wide text-center"></p>
     </section>
+
+    <!-- MODAL PASSWORD TANGGAL JADIAN (Muncul setelah jam 23:00 saat klik Buka Buku) -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closePasswordModal(event)">
+        <div class="w-full max-w-xs rounded-2xl bg-[#261812] border border-gold/45 p-6 text-center shadow-2xl">
+            <p class="text-[11px] uppercase tracking-[0.25em] text-gold/80 mb-1">Kunci Rahasia</p>
+            <h3 class="font-serif italic text-2xl text-goldLight mb-2">Tanggal Jadian Kita</h3>
+            <p class="text-xs text-parchment/70 mb-4">Masukkan format DDMMYYYY (contoh: 11052023)</p>
+            <input
+                id="passwordInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="8"
+                placeholder="DDMMYYYY"
+                class="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-gold/40 text-center text-parchment tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-gold/60 mb-2"
+            />
+            <p id="passwordError" class="hidden text-xs text-red-300 mb-3">Password salah, coba ingat lagi ya sayang...</p>
+            <div class="flex gap-2 mt-3">
+                <button
+                    type="button"
+                    onclick="closePasswordModal(null, true)"
+                    class="flex-1 py-2 rounded-full border border-gold/30 text-parchment/75 text-xs hover:bg-white/5 transition cursor-pointer"
+                >
+                    Batal
+                </button>
+                <button
+                    type="button"
+                    onclick="verifyPassword()"
+                    class="flex-1 py-2 rounded-full bg-gradient-to-r from-[#8f6d32] via-gold to-[#f0d79e] text-espresso font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+                >
+                    Buka
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- VIEW 2: BUKU TERBUKA (2-PAGE SPREAD) -->
     <main id="bookView" class="hidden relative z-10 w-full max-w-4xl flex flex-col items-center">
@@ -364,6 +393,8 @@
     </button>
 
     <script>
+        const ANNIVERSARY_PASSWORD = '01112026';
+
         const CHAPTERS = [
             {
                 tag: 'Bab I',
@@ -431,10 +462,14 @@
         const openBookBtn = document.getElementById('openBookBtn');
         const countdownText = document.getElementById('countdownText');
         const previewToast = document.getElementById('previewToast');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordError = document.getElementById('passwordError');
 
         let currentIndex = 0;
         const totalPages = CHAPTERS.length + 1;
         let previewUnlocked = false;
+        let passwordUnlocked = false;
         let tapCount = 0;
         let tapResetTimer = null;
 
@@ -483,15 +518,55 @@
             }
         }
 
-        function openBook(e) {
+        function openPasswordModal(e) {
             if (e) e.stopPropagation();
-            if (!isBookTimeOpen()) return;
+            passwordError.classList.add('hidden');
+            passwordInput.value = '';
+            passwordModal.classList.remove('hidden');
+            passwordModal.classList.add('flex');
+            setTimeout(() => passwordInput.focus(), 100);
+        }
+
+        function closePasswordModal(e, force = false) {
+            if (force || (e && e.target === passwordModal)) {
+                passwordModal.classList.add('hidden');
+                passwordModal.classList.remove('flex');
+            }
+        }
+
+        function verifyPassword() {
+            const val = passwordInput.value.trim();
+            if (val === ANNIVERSARY_PASSWORD) {
+                passwordUnlocked = true;
+                closePasswordModal(null, true);
+                enterBook();
+            } else {
+                passwordError.classList.remove('hidden');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyPassword();
+        });
+
+        function enterBook() {
             currentIndex = 0;
             renderPage();
             coverView.classList.add('hidden');
             bookView.classList.remove('hidden');
-            // Otomatis nyalakan musik lembut saat buku dibuka
             if (!isMusicPlaying) startMusic();
+        }
+
+        function openBook(e) {
+            if (e) e.stopPropagation();
+            if (!isBookTimeOpen()) return;
+            if (!passwordUnlocked) {
+                openPasswordModal(e);
+                return;
+            }
+            enterBook();
         }
 
         function closeBook() {
@@ -535,7 +610,6 @@
             if (next < 0 || next >= totalPages) return;
             currentIndex = next;
             renderPage();
-            playPageChime();
         }
 
         // =========================================================
@@ -548,14 +622,9 @@
         const musicToggleBtn = document.getElementById('musicToggleBtn');
         const musicIcon = document.getElementById('musicIcon');
 
-        function playPageChime() {
-            // Opsional: suara chime halaman dimatikan agar fokus ke lagu sendiri
-        }
-
         function startMusic() {
             bgMusic.play().then(() => {
                 isMusicPlaying = true;
-                userManuallyPaused = false;
                 musicIcon.textContent = '🎵';
                 musicToggleBtn.classList.add('music-playing');
             }).catch(() => {
@@ -568,7 +637,6 @@
         function stopMusic() {
             bgMusic.pause();
             isMusicPlaying = false;
-            userManuallyPaused = true;
             musicIcon.textContent = '🔇';
             musicToggleBtn.classList.remove('music-playing');
         }
@@ -579,17 +647,12 @@
             else startMusic();
         }
 
-        // Langsung putar musik saat halaman dibuka (autoplay)
         window.addEventListener('load', () => {
             startMusic();
         });
 
-        // Cadangan: jika diblokir browser, langsung nyala di sentuhan/klik pertama di mana saja
         document.addEventListener('pointerdown', function autoPlayFallback() {
-            if (!isMusicPlaying) {
-                startMusic();
-            }
-            document.removeEventListener('pointerdown', autoPlayFallback);
+            if (!isMusicPlaying) startMusic();
         }, { once: true });
 
         document.addEventListener('keydown', (e) => {
